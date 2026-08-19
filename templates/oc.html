@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OC Simulation</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="container">
+    <h1>OC Simulation</h1>
+    <div class="row">
+      <a class="btn secondary" href="/">Home</a>
+      <a class="btn" href="/workflow">Workflow</a>
+      <a class="btn" href="/trial">Trial</a>
+      <a class="btn" href="/result">Result</a>
+    </div>
+
+    <section class="panel">
+      <p>Set <code>nsim</code>, <code>seed</code>, and <code>scenarios_true_dlt</code> (JSON 2D array), then run OC.</p>
+      <label for="nsimInput">nsim</label>
+      <input id="nsimInput" type="number" min="1" value="10000">
+      <label for="seedInput">seed</label>
+      <input id="seedInput" type="number" value="18">
+      <label for="matrixInput">scenarios_true_dlt (JSON)</label>
+      <textarea id="matrixInput" rows="10">{{ oc_config_json }}</textarea>
+      <div class="row">
+        <button class="btn" id="runOcBtn">Run OC</button>
+      </div>
+      <p id="ocStatus" class="status"></p>
+    </section>
+
+    <section class="panel">
+      <h2>OC Result</h2>
+      <pre id="ocResultBox">{{ oc_result_json }}</pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const statusEl = document.getElementById("ocStatus");
+    const resultEl = document.getElementById("ocResultBox");
+
+    function parseScenarioInput(rawText) {
+      if (!rawText.trim()) return undefined;
+      const parsed = JSON.parse(rawText);
+      if (parsed && parsed.scenarios_true_dlt) {
+        return parsed.scenarios_true_dlt;
+      }
+      return parsed;
+    }
+
+    document.getElementById("runOcBtn").addEventListener("click", async () => {
+      try {
+        const nsim = Number(document.getElementById("nsimInput").value);
+        const seed = Number(document.getElementById("seedInput").value);
+        const scenarios = parseScenarioInput(document.getElementById("matrixInput").value);
+
+        const data = await postJson("/api/oc/run", {
+          nsim,
+          seed,
+          scenarios_true_dlt: scenarios
+        });
+        if (!data.ok) {
+          statusEl.textContent = data.error || "OC request failed.";
+          return;
+        }
+        if (!data.result.ok) {
+          statusEl.textContent = (data.result.errors || []).join("; ");
+          return;
+        }
+        resultEl.textContent = JSON.stringify(data.result.result, null, 2);
+        statusEl.textContent = "OC simulation completed.";
+      } catch (err) {
+        statusEl.textContent = "Invalid JSON for scenarios_true_dlt.";
+      }
+    });
+  </script>
+</body>
+</html>

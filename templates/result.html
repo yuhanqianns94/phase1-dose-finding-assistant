@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Result</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Session Result Snapshot</h1>
+    <div class="row">
+      <a class="btn secondary" href="/">Home</a>
+      <a class="btn" href="/workflow">Workflow</a>
+      <a class="btn" href="/oc">OC</a>
+      <a class="btn" href="/trial">Trial</a>
+    </div>
+
+    <section class="panel">
+      <h2>Validated Config</h2>
+      <pre>{{ validated_config_json }}</pre>
+    </section>
+
+    <section class="panel">
+      <h2>OC Result</h2>
+      <pre>{{ oc_result_json }}</pre>
+    </section>
+
+    <section class="panel">
+      <h2>Trial Status</h2>
+      <pre>{{ trial_status_json }}</pre>
+    </section>
+  </main>
+</body>
+</html>

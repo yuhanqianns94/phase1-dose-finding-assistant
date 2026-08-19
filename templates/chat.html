@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trial Chat Workflow</title>
+  <link rel="stylesheet" href="/static/app.css?v=20260513-1">
+</head>
+<body>
+  <main id="appShell" class="cgpt-shell initial-mode">
+    <header class="cgpt-top">
+      <div class="cgpt-brand">Trial Assistant</div>
+      <div class="cgpt-top-right">
+        <span id="stageBadge" class="cgpt-stage">workflow</span>
+        <button id="historyToggleBtn" class="cgpt-lite-btn">History</button>
+        <a class="cgpt-lite-btn" href="/new-session">New chat</a>
+      </div>
+    </header>
+
+    <section id="landingPanel" class="cgpt-landing">
+      <h1>What is the plan for today?</h1>
+    </section>
+
+    <section id="chatWindow" class="cgpt-chat-window"></section>
+    <section id="quickInputPanel" class="cgpt-quick-panel hidden"></section>
+    <section id="simProgressPanel" class="sim-progress-panel hidden">
+      <div class="sim-progress-title">Running simulation...</div>
+      <div class="sim-progress-track">
+        <div id="simProgressFill" class="sim-progress-fill"></div>
+      </div>
+      <div id="simProgressText" class="sim-progress-text">0%</div>
+    </section>
+
+    <footer id="chatInputBar" class="cgpt-input-wrap">
+      <div class="cgpt-input-shell">
+        <textarea id="chatInput" rows="1" placeholder="Ask anything..."></textarea>
+        <button id="sendBtn" class="cgpt-send-btn">Send</button>
+      </div>
+    </footer>
+  </main>
+
+  <aside id="historyDrawer" class="history-drawer hidden">
+    <div class="history-header">
+      <div>Saved Experiments (max 10)</div>
+      <button id="historyCloseBtn" class="cgpt-lite-btn">Close</button>
+    </div>
+    <div id="recordsList" class="records-list"></div>
+  </aside>
+
+  <script src="/static/app.js?v=20260513-1"></script>
+  <script>
+    const appShell = document.getElementById("appShell");
+    const landingPanel = document.getElementById("landingPanel");
+    const chatWindow = document.getElementById("chatWindow");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const stageBadge = document.getElementById("stageBadge");
+    const quickInputPanel = document.getElementById("quickInputPanel");
+    const simProgressPanel = document.getElementById("simProgressPanel");
+    const simProgressFill = document.getElementById("simProgressFill");
+    const simProgressText = document.getElementById("simProgressText");
+    const recordsList = document.getElementById("recordsList");
+    const historyDrawer = document.getElementById("historyDrawer");
+    const historyToggleBtn = document.getElementById("historyToggleBtn");
+    const historyCloseBtn = document.getElementById("historyCloseBtn");
+    let simProgressTimer = null;
+    let simProgressValue = 0;
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function renderTable(table) {
+      if (!table || !Array.isArray(table.headers) || !Array.isArray(table.rows)) return "";
+      const head = table.headers.map((h) => `<th>${escapeHtml(String(h))}</th>`).join("");
+      const body = table.rows
+        .map((row) => `<tr>${row.map((c) => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`)
+        .join("");
+      return `
+        <div class="cgpt-table-wrap">
+          <div class="cgpt-table-title">${escapeHtml(table.title || "Table")}</div>
+          <table>
+            <thead><tr>${head}</tr></thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderMessage(msg) {
+      const roleClass = msg.role === "user" ? "user" : "assistant";
+      const textHtml = `<pre>${escapeHtml(msg.text || "")}</pre>`;
+      const tableHtml = renderTable(msg.table);
+      const tablesHtml = Array.isArray(msg.tables) ? msg.tables.map(renderTable).join("") : "";
+      return `
+        <article class="cgpt-msg ${roleClass}">
+          <div class="cgpt-msg-body">
+            ${textHtml}
+            ${tableHtml}
+            ${tablesHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRecords(records) {
+      if (!Array.isArray(records) || !records.length) {
+        recordsList.innerHTML = `<div class="record-empty">No saved experiments yet.</div>`;
+        return;
+      }
+      recordsList.innerHTML = records.map((r) => `
+        <article class="record-card">
+          <div class="record-top">
+            <span class="record-id">${escapeHtml(r.id)}</span>
+            <span class="record-design">${escapeHtml(r.design || "Unknown")}</span>
+          </div>
+          <div class="record-meta">
+            <span>Status: ${escapeHtml(r.status || "-")}</span>
+            <span>OC: ${r.oc_ran ? "Yes" : "No"}</span>
+            <span>Steps: ${Number(r.summary?.trial_steps || 0)}</span>
+          </div>
+          <div class="record-time">${escapeHtml((r.saved_at || "").replace("T", " ").replace("Z"," UTC"))}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderAll(messages) {
+      chatWindow.innerHTML = messages.map(renderMessage).join("");
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+      const hasMessages = Array.isArray(messages) && messages.length > 0;
+      appShell.classList.toggle("initial-mode", !hasMessages);
+      appShell.classList.toggle("chat-mode", hasMessages);
+      landingPanel.style.display = hasMessages ? "none" : "flex";
+    }
+
+    function startSimProgress() {
+      if (simProgressTimer) {
+        clearInterval(simProgressTimer);
+        simProgressTimer = null;
+      }
+      simProgressValue = 0;
+      simProgressFill.style.width = "0%";
+      simProgressText.textContent = "0%";
+      simProgressPanel.classList.remove("hidden");
+      simProgressTimer = setInterval(() => {
+        const step = Math.random() * 7 + 2;
+        simProgressValue = Math.min(92, simProgressValue + step);
+        simProgressFill.style.width = `${simProgressValue.toFixed(0)}%`;
+        simProgressText.textContent = `${simProgressValue.toFixed(0)}%`;
+      }, 350);
+    }
+
+    async function stopSimProgress() {
+      if (simProgressTimer) {
+        clearInterval(simProgressTimer);
+        simProgressTimer = null;
+      }
+      simProgressValue = 100;
+      simProgressFill.style.width = "100%";
+      simProgressText.textContent = "100%";
+      await new Promise((r) => setTimeout(r, 220));
+      simProgressPanel.classList.add("hidden");
+    }
+
+    function renderQuickInput(expectedInput) {
+      if (!expectedInput) {
+        quickInputPanel.classList.add("hidden");
+        quickInputPanel.innerHTML = "";
+        return;
+      }
+
+      if (expectedInput.type === "oc_form") {
+        const matrix = Array.isArray(expectedInput.scenarios_true_dlt) ? expectedInput.scenarios_true_dlt : [];
+        const doseCount = matrix.length && Array.isArray(matrix[0]) ? matrix[0].length : 0;
+        const headers = doseCount ? Array.from({ length: doseCount }, (_, i) => `<th>Dose ${i + 1}</th>`).join("") : "";
+        quickInputPanel.innerHTML = `
+          <div class="quick-input-card oc-scroll-card">
+            <div class="quick-input-title">${escapeHtml(expectedInput.title || "OC settings")}</div>
+            <div class="quick-input-fields two-col">
+              <label class="quick-input-label">
+                <span>Number of simulations</span>
+                <input id="ocNsimInput" type="number" min="1" value="${expectedInput.nsim ?? 10000}" />
+              </label>
+              <label class="quick-input-label">
+                <span>Random seed</span>
+                <input id="ocSeedInput" type="number" value="${expectedInput.seed ?? 18}" />
+              </label>
+            </div>
+            ${expectedInput.show_compare_3plus3 ? `
+              <label class="quick-input-check">
+                <input
+                  id="ocCompare3p3Input"
+                  type="checkbox"
+                  ${expectedInput.simulate_3plus3_comparison ? "checked" : ""}
+                />
+                <span>Simulate 3+3 design for comparison</span>
+              </label>
+            ` : ""}
+            <div class="row scenario-tools">
+              <button id="ocAddScenarioBtn" class="cgpt-lite-btn">Add scenario</button>
+              <button id="ocRemoveScenarioBtn" class="cgpt-lite-btn">Remove scenario</button>
+            </div>
+            <div class="matrix-wrap oc-matrix-wrap">
+              <table class="matrix-table">
+                <thead><tr><th>Scenario</th>${headers}</tr></thead>
+                <tbody id="ocMatrixBody"></tbody>
+              </table>
+            </div>
+            <div class="row">
+              <button id="ocRunDefaultBtn" class="cgpt-lite-btn">Run with defaults</button>
+              <button id="ocRunCustomBtn" class="cgpt-send-btn">Run with these settings</button>
+              <button id="ocSkipBtn" class="cgpt-lite-btn">Skip OC and start trial</button>
+            </div>
+          </div>
+        `;
+        quickInputPanel.classList.remove("hidden");
+
+        const matrixBody = document.getElementById("ocMatrixBody");
+        function buildScenarioRowHtml(index, values) {
+          const safeVals = Array.isArray(values) && values.length === doseCount
+            ? values
+            : Array.from({ length: doseCount }, () => 0);
+          return `
+            <tr data-scenario-index="${index}">
+              <td>Scenario ${index + 1}</td>
+              ${safeVals.map((v, j) => `
+                <td>
+                  <input
+                    type="number"
+                    step="0.001"
+                    min="0"
+                    max="1"
+                    data-row="${index}"
+                    data-col="${j}"
+                    value="${Number(v).toFixed(3)}"
+                  />
+                </td>
+              `).join("")}
+            </tr>
+          `;
+        }
+        function renumberScenarioRows() {
+          const rows = [...matrixBody.querySelectorAll("tr")];
+          rows.forEach((row, i) => {
+            row.setAttribute("data-scenario-index", String(i));
+            const firstCell = row.querySelector("td");
+            if (firstCell) firstCell.textContent = `Scenario ${i + 1}`;
+            row.querySelectorAll("input").forEach((input, j) => {
+              input.setAttribute("data-row", String(i));
+              input.setAttribute("data-col", String(j));
+            });
+          });
+        }
+        function collectMatrixData() {
+          const rows = [...matrixBody.querySelectorAll("tr")];
+          return rows.map((row, r) => {
+            const cols = [...row.querySelectorAll("input")];
+            return cols.map((input, c) => {
+              const v = Number(input.value);
+              return Number.isFinite(v) ? v : 0;
+            });
+          });
+        }
+        matrixBody.innerHTML = matrix.map((row, i) => buildScenarioRowHtml(i, row)).join("");
+
+        document.getElementById("ocAddScenarioBtn").addEventListener("click", () => {
+          const current = collectMatrixData();
+          const template = current.length ? current[current.length - 1] : Array.from({ length: doseCount }, () => 0);
+          matrixBody.insertAdjacentHTML("beforeend", buildScenarioRowHtml(current.length, template));
+          renumberScenarioRows();
+        });
+        document.getElementById("ocRemoveScenarioBtn").addEventListener("click", () => {
+          const rows = [...matrixBody.querySelectorAll("tr")];
+          if (rows.length <= 1) return;
+          rows[rows.length - 1].remove();
+          renumberScenarioRows();
+        });
+
+        document.getElementById("ocRunDefaultBtn").addEventListener("click", async () => {
+          chatInput.value = "run";
+          await sendMessage({ forceSimProgress: true });
+        });
+        document.getElementById("ocSkipBtn").addEventListener("click", async () => {
+          chatInput.value = "proceed";
+          await sendMessage();
+        });
+        document.getElementById("ocRunCustomBtn").addEventListener("click", async () => {
+          const nsim = Number(document.getElementById("ocNsimInput").value);
+          const seed = Number(document.getElementById("ocSeedInput").value);
+          const cmpEl = document.getElementById("ocCompare3p3Input");
+          const simulate_3plus3_comparison = cmpEl ? Boolean(cmpEl.checked) : false;
+          const data = collectMatrixData();
+          chatInput.value = JSON.stringify({
+            nsim,
+            seed,
+            scenarios_true_dlt: data,
+            simulate_3plus3_comparison
+          });
+          await sendMessage({ forceSimProgress: true });
+        });
+        return;
+      }
+
+      if (expectedInput.type === "protocol_export") {
+        const disabledAttr = expectedInput.enabled ? "" : "disabled";
+        const hint = expectedInput.hint ? `<div class="quick-input-hint">${escapeHtml(expectedInput.hint)}</div>` : "";
+        quickInputPanel.innerHTML = `
+          <div class="quick-input-card">
+            <div class="quick-input-title">Protocol Export</div>
+            ${hint}
+            <button id="protocolExportBtn" class="cgpt-send-btn" ${disabledAttr}>${escapeHtml(expectedInput.label || "Export Protocol")}</button>
+          </div>
+        `;
+        quickInputPanel.classList.remove("hidden");
+        const btn = document.getElementById("protocolExportBtn");
+        if (btn && expectedInput.enabled) {
+          btn.addEventListener("click", async () => {
+            const data = await postJson("/api/protocol/export", {});
+            if (!data.ok) {
+              alert(data.error || "Protocol export failed");
+              return;
+            }
+            window.location.href = data.download_url;
+          });
+        }
+        return;
+      }
+
+      if (expectedInput.type === "oc_post_choice") {
+        quickInputPanel.innerHTML = `
+          <div class="quick-input-card">
+            <div class="quick-input-title">${escapeHtml(expectedInput.title || "Next step")}</div>
+            <div class="row">
+              <button id="ocStartTrialBtn" class="cgpt-send-btn">Start trial</button>
+              <button id="ocRunAnotherBtn" class="cgpt-lite-btn">Run another simulation</button>
+            </div>
+          </div>
+        `;
+        quickInputPanel.classList.remove("hidden");
+        document.getElementById("ocStartTrialBtn").addEventListener("click", async () => {
+          chatInput.value = "start trial";
+          await sendMessage();
+        });
+        document.getElementById("ocRunAnotherBtn").addEventListener("click", async () => {
+          chatInput.value = "run another simulation";
+          await sendMessage();
+        });
+        return;
+      }
+
+      if (expectedInput.type !== "form" || !Array.isArray(expectedInput.fields)) {
+        quickInputPanel.classList.add("hidden");
+        quickInputPanel.innerHTML = "";
+        return;
+      }
+
+      const fieldsHtml = expectedInput.fields.map((f) => `
+        <label class="quick-input-label">
+          <span>${escapeHtml(f.label || f.name)}</span>
+          <input
+            type="${escapeHtml(f.input_type || "text")}"
+            name="${escapeHtml(f.name)}"
+            min="${f.min ?? ""}"
+            max="${f.max ?? ""}"
+            value="${f.value ?? ""}"
+          />
+        </label>
+      `).join("");
+      quickInputPanel.innerHTML = `
+        <div class="quick-input-card">
+          <div class="quick-input-title">${escapeHtml(expectedInput.title || "Fill in the fields")}</div>
+          <div class="quick-input-fields">${fieldsHtml}</div>
+          <button id="quickSubmitBtn" class="cgpt-send-btn">Submit fields</button>
+        </div>
+      `;
+      quickInputPanel.classList.remove("hidden");
+      document.getElementById("quickSubmitBtn").addEventListener("click", async () => {
+        const inputs = [...quickInputPanel.querySelectorAll("input")];
+        const values = inputs.map((i) => i.value.trim()).filter(Boolean);
+        if (!values.length) return;
+        chatInput.value = values.join(" ");
+        await sendMessage();
+      });
+    }
+
+    async function refreshHistory() {
+      const data = await getJson("/api/chat/history");
+      if (!data.ok) return;
+      renderAll(data.messages || []);
+      stageBadge.textContent = data.stage || "workflow";
+      renderQuickInput(data.expected_input);
+      renderRecords(data.records || []);
+    }
+
+    async function sendMessage(options = {}) {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      sendBtn.disabled = true;
+      const stageNow = (stageBadge.textContent || "").toLowerCase();
+      const isOcRunInput =
+        stageNow.startsWith("oc") &&
+        (options.forceSimProgress ||
+          text.toLowerCase() === "run" ||
+          text.trim().startsWith("{"));
+      if (isOcRunInput) startSimProgress();
+      try {
+        const data = await postJson("/api/chat/send", { text });
+        if (!data.ok) {
+          alert(data.error || "Send failed");
+          return;
+        }
+        const result = data.result || {};
+        renderAll(result.messages || []);
+        stageBadge.textContent = result.stage || "workflow";
+        renderQuickInput(result.expected_input);
+        renderRecords(result.records || []);
+        chatInput.value = "";
+      } finally {
+        if (isOcRunInput) await stopSimProgress();
+        sendBtn.disabled = false;
+        chatInput.focus();
+      }
+    }
+
+    historyToggleBtn.addEventListener("click", () => {
+      historyDrawer.classList.toggle("hidden");
+    });
+    historyCloseBtn.addEventListener("click", () => {
+      historyDrawer.classList.add("hidden");
+    });
+
+    sendBtn.addEventListener("click", sendMessage);
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    chatInput.addEventListener("input", () => {
+      chatInput.style.height = "auto";
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + "px";
+    });
+
+    refreshHistory();
+  </script>
+</body>
+</html>

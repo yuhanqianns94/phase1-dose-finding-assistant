@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workflow</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Workflow</h1>
+    <div class="row">
+      <a class="btn secondary" href="/">Home</a>
+      <a class="btn" href="/oc">OC</a>
+      <a class="btn" href="/trial">Trial</a>
+      <a class="btn" href="/result">Result</a>
+    </div>
+
+    <section class="panel">
+      <label for="workflowText">Describe your Phase I setup</label>
+      <textarea id="workflowText" rows="6" placeholder="Example: I want a BOIN trial..."></textarea>
+      <div class="row">
+        <button class="btn" id="sendWorkflowBtn">Send to LLM</button>
+        <button class="btn" id="confirmBtn">Confirm (yes)</button>
+      </div>
+      <p id="workflowStatus" class="status"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Assistant Summary</h2>
+      <pre id="summaryBox"></pre>
+      <h2>Assistant Confirm</h2>
+      <pre id="confirmBox"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Validated Config</h2>
+      <pre id="validatedConfigBox">{{ validated_config_json }}</pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const statusEl = document.getElementById("workflowStatus");
+    const summaryEl = document.getElementById("summaryBox");
+    const confirmEl = document.getElementById("confirmBox");
+    const validatedEl = document.getElementById("validatedConfigBox");
+
+    document.getElementById("sendWorkflowBtn").addEventListener("click", async () => {
+      const text = document.getElementById("workflowText").value.trim();
+      const data = await postJson("/api/workflow/message", { text });
+      if (!data.ok) {
+        statusEl.textContent = data.error || "Failed to send message.";
+        return;
+      }
+      const r = data.result;
+      summaryEl.textContent = r.summary || "";
+      confirmEl.textContent = r.confirm || "";
+      statusEl.textContent = "Assistant reply received.";
+    });
+
+    document.getElementById("confirmBtn").addEventListener("click", async () => {
+      const data = await postJson("/api/workflow/confirm", {});
+      if (!data.ok) {
+        statusEl.textContent = data.error || "Validation request failed.";
+        return;
+      }
+      const r = data.result;
+      if (r.stage === "validated") {
+        validatedEl.textContent = JSON.stringify(r.validated_config, null, 2);
+        statusEl.textContent = "Config validated. You can continue to OC or Trial.";
+      } else {
+        summaryEl.textContent = r.summary || "";
+        confirmEl.textContent = r.confirm || "";
+        statusEl.textContent = "Validation failed. Assistant asked targeted follow-up.";
+      }
+    });
+  </script>
+</body>
+</html>

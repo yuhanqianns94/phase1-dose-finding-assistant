@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trial</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Interactive Trial</h1>
+    <div class="row">
+      <a class="btn secondary" href="/">Home</a>
+      <a class="btn" href="/workflow">Workflow</a>
+      <a class="btn" href="/oc">OC</a>
+      <a class="btn" href="/result">Result</a>
+    </div>
+
+    <section class="panel">
+      <div class="row">
+        <button class="btn" id="startTrialBtn">Start Trial</button>
+      </div>
+      <p id="trialStatus" class="status"></p>
+    </section>
+
+    <section class="panel">
+      <label for="toxInput">tox_i (DLT count)</label>
+      <input id="toxInput" type="number" min="0" value="0">
+      <label for="grade2Input">grade2_i (BOIN accelerated titration only)</label>
+      <input id="grade2Input" type="number" min="0" max="1" value="0">
+      <div class="row">
+        <button class="btn" id="submitStepBtn">Submit Step</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Current Trial Status</h2>
+      <pre id="trialStateBox">{{ trial_status_json }}</pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const statusEl = document.getElementById("trialStatus");
+    const stateEl = document.getElementById("trialStateBox");
+
+    document.getElementById("startTrialBtn").addEventListener("click", async () => {
+      const data = await postJson("/api/trial/start", {});
+      if (!data.ok) {
+        statusEl.textContent = data.error || "Failed to start trial.";
+        return;
+      }
+      stateEl.textContent = JSON.stringify(data.status, null, 2);
+      statusEl.textContent = "Trial started.";
+    });
+
+    document.getElementById("submitStepBtn").addEventListener("click", async () => {
+      const tox_i = Number(document.getElementById("toxInput").value);
+      const grade2_i = Number(document.getElementById("grade2Input").value);
+      const data = await postJson("/api/trial/step", { tox_i, grade2_i });
+      if (!data.ok) {
+        statusEl.textContent = data.error || "Step submission failed.";
+        return;
+      }
+      stateEl.textContent = JSON.stringify(data.status || data.result, null, 2);
+      statusEl.textContent = data.done ? "Trial stopped. Check Result page." : "Step applied.";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Protocol Template Reusable</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fff;
+      color: #111;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 32px 64px;
+    }
+
+    h1, h2, h3, p, ul, ol {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 28px;
+      text-align: center;
+    }
+
+    h2 {
+      margin: 34px 0 14px;
+      font-size: 22px;
+    }
+
+    p, li {
+      font-size: 15px;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .field {
+      display: inline;
+      min-width: 0;
+      min-height: 1em;
+      padding: 0;
+      vertical-align: baseline;
+      box-sizing: border-box;
+    }
+
+    .field-wide {
+      min-width: 0;
+    }
+
+    .field-xwide {
+      min-width: 0;
+    }
+
+    .html-slot {
+      min-height: 24px;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    .html-slot[data-field="figure1_html"] {
+      margin-bottom: 18px;
+    }
+
+    .caption {
+      margin: 20px 0 8px;
+      font-weight: 700;
+    }
+
+    .note {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .optional {
+      font-style: italic;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border: 1px solid #d7d7d7;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f5f5f5;
+    }
+
+    .report-table {
+      margin: 8px 0 18px;
+      border-top: 1.5px solid #333;
+      border-bottom: 1.5px solid #333;
+    }
+
+    .report-table th,
+    .report-table td {
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      border-bottom: none;
+      background: transparent;
+      padding: 8px 10px;
+    }
+
+    .report-table .super-head th {
+      text-align: center;
+      font-weight: 700;
+      border-bottom: 1px solid #333;
+    }
+
+    .report-table .sub-head th {
+      text-align: center;
+      font-weight: 700;
+      border-bottom: 1px solid #333;
+    }
+
+    .report-table .left {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .report-table .centered,
+    .report-table td {
+      text-align: center;
+    }
+
+    .report-table .scenario-head th {
+      text-align: left;
+      font-weight: 700;
+      border-top: 1px solid #333;
+      padding-top: 12px;
+    }
+
+    .appendix-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .references p {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Template for Protocol Preparation</h1>
+    <p class="center">
+      <strong>Trial Name:</strong>
+      <span class="field field-xwide" data-field="trial_name">Regression Smoke</span>
+    </p>
+
+    <p>
+      We will employ the Bayesian optimal interval (BOIN) design (Liu and Yuan, 2015; Yuan et al., 2016) to find the
+      MTD. The BOIN design is implemented in a simple way similar to the traditional 3+3 design, but is more flexible and
+      possesses superior operating characteristics that are comparable to those of the more complex model-based designs,
+      such as the continual reassessment method (CRM) (Zhou et al., 2018). BOIN received the fit-for-purpose designation
+      from U.S. Food &amp; Drug Administration (FDA, 2021) as a tool for drug development.
+    </p>
+
+    <p>
+      The target toxicity rate for the MTD is <strong>&phi;=</strong>
+      <span class="field" data-field="target_toxicity">0.25</span> and the maximum sample size is
+      <span class="field" data-field="max_sample_size">18</span>. We will enroll and treat patients in cohorts of size
+      <span class="field" data-field="cohort_size">3</span>. DLTs are defined in <strong>Section
+      <span class="field" data-field="dlt_section"></span></strong>, and only those DLTs that occur within
+      <strong><span class="field field-wide" data-field="dlt_window">the first cycle</span></strong> will be used for dose finding. As
+      shown in Figure 1, the BOIN design uses the following rule, to guide dose escalation/de-escalation:
+    </p>
+
+    <ul>
+      <li>if the observed DLT rate at the current dose is &le; <span class="field" data-field="lambda_e">0.197</span>, escalate the dose to the next higher dose level;</li>
+      <li>if the observed DLT rate at the current dose is &gt; <span class="field" data-field="lambda_d">0.298</span>, de-escalate the dose to the next lower dose level;</li>
+      <li>otherwise, stay at the current dose.</li>
+    </ul>
+
+    <p>
+      The rule is optimized to minimize the probability of incorrect dose assignment under alternative hypotheses
+      <strong>&phi;<sub>1</sub>=</strong> <span class="field" data-field="phi1">0.15</span> (underdosing) and
+      <strong>&phi;<sub>2</sub>=</strong> <span class="field" data-field="phi2">0.35</span> (overdosing).
+    </p>
+
+    <p>
+      For the purpose of overdose control, doses <strong>j</strong> and higher levels will be eliminated from further
+      examination if Pr(<strong>p<sub>j</sub></strong> &gt; <span class="field" data-field="target_toxicity_repeat">0.25</span>
+      | data) &gt; <span class="field" data-field="elim_cutoff">0.95</span> and at least
+      <span class="field" data-field="min_patients_for_elimination">3</span> evaluable patients have been treated at dose
+      level <strong>j</strong>, where <strong>p<sub>j</sub></strong> is the true DLT rate of dose level
+      <strong>j</strong>, <strong>j=1,...,<span class="field" data-field="n_dose">5</span></strong>. This posterior
+      probability is evaluated based on the beta-binomial model
+      <strong>y<sub>j</sub>|p<sub>j</sub>~binomial(p<sub>j</sub>)</strong> with
+      <strong>p<sub>j</sub>~uniform(0,1)</strong>, where <strong>y<sub>j</sub></strong> is the number of patients
+      experienced DLT at dose level <strong>j</strong>. When the lowest dose is eliminated, stop the trial for safety. The
+      probability cutoff <span class="field" data-field="elim_cutoff_repeat">0.95</span> is chosen to be consistent with the
+      common practice that when the target DLT rate &lt;=1/6, a dose with 2/3 patients experienced DLT is eliminated. The
+      above dose escalation/de-escalation and elimination rule can be equivalently presented in Table 1, which will be used
+      to conduct the trial.
+    </p>
+
+    <p>The steps to implement the BOIN design are described as follows:</p>
+    <ol>
+      <li>Patients in the first cohort are treated at dose level <span class="field" data-field="starting_dose">1</span>.</li>
+      <li>
+        To assign a dose to the next cohort of patients, conduct dose escalation/de-escalation according to the rule
+        displayed in Table 1. When using Table 1, please note the following:
+        <ol type="a">
+          <li>“Eliminate” means eliminate the current and higher doses from the trial to prevent treating any future patients at these doses because they are overly toxic.</li>
+          <li>When we eliminate a dose, automatically de-escalate the dose to the next lower level. When the lowest dose is eliminated, stop the trial for safety. In this case, no dose should be selected as the MTD.</li>
+          <li>If none of the actions (i.e., escalation, de-escalation or elimination) is triggered, treat the new patients at the current dose.</li>
+          <li>If the current dose is the lowest dose and the rule indicates dose de-escalation, treat the new patients at the lowest dose unless the number of DLTs reaches the elimination boundary, at which point terminate the trial for safety.</li>
+          <li>If the current dose is the highest dose and the rule indicates dose escalation, treat the new patients at the highest dose.</li>
+        </ol>
+      </li>
+      <li>
+        Repeat step 2 until the maximum sample size of <span class="field" data-field="max_sample_size_repeat">18</span> is
+        reached, or stop the trial if the number of patients treated at the current dose reaches
+        <span class="field" data-field="stop_m">9</span> and the decision according to step 2 is to stay at the current
+        dose.
+      </li>
+    </ol>
+
+    <p class="caption">Table 1. Dose escalation/de-escalation rule for the BOIN design</p>
+    <div class="html-slot" data-field="table1_html">
+<table class="report-table decision-table">
+  <tbody>
+    <tr class="super-head">
+      <th colspan=16>The number of evaluable patients treated at current dose</th>
+    </tr>
+    <tr class="sub-head">
+      <th class="left">Decision</th>
+      <th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th>
+    </tr>
+    <tr>
+      <th class="left">Escalate if # of DLT &lt;=</th>
+      <td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td>
+    </tr>
+    <tr>
+      <th class="left">Stay if # of DLT =</th>
+      <td>1</td><td>1</td><td>1</td><td>NA</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>3-4</td><td>3-4</td><td>4</td><td>4-5</td>
+    </tr>
+    <tr>
+      <th class="left">De-escalate if # of DLT &gt;=</th>
+      <td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>3</td><td>4</td><td>4</td><td>4</td><td>5</td><td>5</td><td>5</td><td>6</td>
+    </tr>
+    <tr>
+      <th class="left">Eliminate if # of DLT &gt;=</th>
+      <td>3</td><td>3</td><td>3</td><td>4</td><td>4</td><td>4</td><td>5</td><td>5</td><td>6</td><td>6</td><td>6</td><td>7</td><td>7</td><td>7</td><td>8</td>
+    </tr>
+  </tbody>
+</table>
+
+
+<table class="report-table decision-table">
+  <tbody>
+    <tr class="super-head">
+      <th colspan=2>The number of evaluable patients treated at current dose</th>
+    </tr>
+    <tr class="sub-head">
+      <th class="left">Decision</th>
+      <th>18</th>
+    </tr>
+    <tr>
+      <th class="left">Escalate if # of DLT &lt;=</th>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th class="left">Stay if # of DLT =</th>
+      <td>4-5</td>
+    </tr>
+    <tr>
+      <th class="left">De-escalate if # of DLT &gt;=</th>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th class="left">Eliminate if # of DLT &gt;=</th>
+      <td>8</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <p class="note">Note. “# of DLT” is the number of patients with at least 1 DLT.</p>
+
+    <p class="caption">Figure 1. Flowchart for trial conduct using the BOIN design</p>
+    <div class="html-slot" data-field="figure1_html">
+<svg viewBox="0 0 980 930" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .shape { fill: #fff; stroke: #222; stroke-width: 1.5; }
+      .txt { font: 18px "Helvetica Neue", Arial, sans-serif; fill: #111; }
+      .small { font: 15px "Helvetica Neue", Arial, sans-serif; fill: #111; }
+      .arrow { stroke: #222; stroke-width: 1.5; fill: none; marker-end: url(#m); }
+    </style>
+    <marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#222"></path>
+    </marker>
+  </defs>
+  <ellipse class="shape" cx="490" cy="58" rx="112" ry="34" />
+  <text class="txt" x="490" y="46" text-anchor="middle">Start</text>
+  <text class="txt" x="490" y="68" text-anchor="middle">at the prespecified</text>
+  <text class="txt" x="490" y="90" text-anchor="middle">starting dose</text>
+
+  <path class="arrow" d="M490 92 L490 154" />
+  <rect class="shape" x="390" y="154" width="200" height="92" />
+  <text class="txt" x="490" y="198" text-anchor="middle">Treat a cohort</text>
+  <text class="txt" x="490" y="222" text-anchor="middle">of 3 patients</text>
+
+  <path class="arrow" d="M490 246 L490 302" />
+  <polygon class="shape" points="490,302 588,372 490,442 392,372" />
+  <text class="txt" x="490" y="356" text-anchor="middle">Is the</text>
+  <text class="txt" x="490" y="380" text-anchor="middle">stopping rule</text>
+  <text class="txt" x="490" y="404" text-anchor="middle">met</text>
+
+  <path class="arrow" d="M392 372 L182 372" />
+  <text class="txt" x="302" y="358" text-anchor="middle">Yes</text>
+  <ellipse class="shape" cx="110" cy="372" rx="106" ry="34" />
+  <text class="txt" x="110" y="362" text-anchor="middle">Stop the trial and</text>
+  <text class="txt" x="110" y="386" text-anchor="middle">select the MTD</text>
+
+  <path class="arrow" d="M490 442 L490 500" />
+  <text class="txt" x="520" y="474">No</text>
+  <polygon class="shape" points="490,500 630,594 490,688 350,594" />
+  <text class="txt" x="490" y="566" text-anchor="middle">Compute</text>
+  <text class="txt" x="490" y="590" text-anchor="middle">the DLT rate*</text>
+  <text class="txt" x="490" y="614" text-anchor="middle">at the current</text>
+  <text class="txt" x="490" y="638" text-anchor="middle">dose</text>
+
+  <path class="arrow" d="M350 594 L132 594 L132 724" />
+  <text class="txt" x="296" y="580" text-anchor="middle">&le; 0.197</text>
+  <rect class="shape" x="40" y="724" width="210" height="78" />
+  <text class="txt" x="145" y="768" text-anchor="middle">Escalate the dose</text>
+
+  <path class="arrow" d="M490 688 L490 724" />
+  <text class="txt" x="490" y="712" text-anchor="middle">Within (0.197, 0.298]</text>
+  <rect class="shape" x="385" y="724" width="210" height="78" />
+  <text class="txt" x="490" y="762" text-anchor="middle">Retain the current</text>
+  <text class="txt" x="490" y="786" text-anchor="middle">dose</text>
+
+  <path class="arrow" d="M630 594 L850 594 L850 724" />
+  <text class="txt" x="684" y="580" text-anchor="middle">&gt; 0.298</text>
+  <rect class="shape" x="730" y="724" width="210" height="78" />
+  <text class="txt" x="835" y="762" text-anchor="middle">De-escalate the</text>
+  <text class="txt" x="835" y="786" text-anchor="middle">dose</text>
+
+  <path class="arrow" d="M145 802 L145 826 L490 826 L490 802" />
+  <path class="arrow" d="M835 802 L835 826 L490 826" />
+  <path class="arrow" d="M490 154 L945 154 L945 826 L490 826" />
+
+  <text class="small" x="104" y="878" text-anchor="start">* DLT rate =</text>
+  <line x1="206" y1="860" x2="796" y2="860" stroke="#222" stroke-width="1" />
+  <text class="small" x="500" y="846" text-anchor="middle">Total number of patients who experienced DLT at the current dose</text>
+  <text class="small" x="500" y="888" text-anchor="middle">Total number of evaluable patients treated at the current dose</text>
+</svg>
+</div>
+
+    <p>
+      After the trial is completed, select the MTD based on isotonic regression as specified in Liu and Yuan (2015). This
+      computation is implemented by the shiny app “BOIN” (Zhou et al., 2021) available at
+      <a href="http://www.trialdesign.org">http://www.trialdesign.org</a>. Specifically, select as the MTD the dose for
+      which the isotonic estimate of the toxicity rate is closest to the target toxicity rate. If there are ties, select
+      the higher dose level when the isotonic estimate is lower than the target toxicity rate and select the lower dose
+      level when the isotonic estimate is greater than or equal to the target toxicity rate.
+    </p>
+
+    <p class="optional">
+      Optional:[In case there is cohort expansion after identifying the MTD] Once we determine the MTD, an additional
+      <span class="field" data-field="additional_n"></span> patients will be enrolled for additional experience with safety
+      and efficacy. We will use the elimination boundaries in Table 1 for toxicity monitoring.
+    </p>
+
+    <h2>Operation Characteristics</h2>
+    <p>
+      Table 2 shows the operating characteristics of the trial design based on
+      <span class="field" data-field="simulation_n">10</span> simulations of the trial using shiny app “BOIN” available at
+      <a href="http://www.trialdesign.org">http://www.trialdesign.org</a>. The operating characteristics show that the
+      design selects the true MTD, if any, with high probability and allocates a high percentage of patients to the dose
+      levels with the DLT rate closest to the target of <span class="field" data-field="target_toxicity_oc">0.25</span>.
+    </p>
+
+    <p class="caption">Table 2. Operating characteristics of the BOIN design</p>
+    <div class="html-slot" data-field="table2_html">
+<table class="report-table oc-table">
+  <thead>
+    <tr class="super-head">
+      <th></th>
+      <th colspan=5>Dose Level</th>
+      <th rowspan="2">Number of Patients</th>
+      <th rowspan="2">% Early Stopping</th>
+    </tr>
+    <tr class="sub-head">
+      <th></th>
+      <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+    </tr>
+  </thead>
+  <tbody>
+
+<tr class="scenario-head">
+  <th colspan="8">Scenario 1</th>
+</tr>
+<tr>
+  <td class="left"><strong>True DLT Rate</strong></td>
+  <td>0.25</td><td>0.40</td><td>0.45</td><td>0.49</td><td>0.54</td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td class="left"><strong>Selection %</strong></td>
+  <td>50.00</td><td>10.00</td><td>0.00</td><td>0.00</td><td>0.00</td>
+  <td></td>
+  <td>40.00</td>
+</tr>
+<tr>
+  <td class="left"><strong>% Pts Treated</strong></td>
+  <td>67.90</td><td>25.86</td><td>6.24</td><td>0.00</td><td>0.00</td>
+  <td>10.70</td>
+  <td></td>
+</tr>
+
+<tr class="scenario-head">
+  <th colspan="8">Scenario 2</th>
+</tr>
+<tr>
+  <td class="left"><strong>True DLT Rate</strong></td>
+  <td>0.07</td><td>0.25</td><td>0.40</td><td>0.49</td><td>0.57</td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td class="left"><strong>Selection %</strong></td>
+  <td>40.00</td><td>20.00</td><td>10.00</td><td>20.00</td><td>0.00</td>
+  <td></td>
+  <td>10.00</td>
+</tr>
+<tr>
+  <td class="left"><strong>% Pts Treated</strong></td>
+  <td>32.01</td><td>27.35</td><td>12.54</td><td>18.57</td><td>9.52</td>
+  <td>17.60</td>
+  <td></td>
+</tr>
+
+<tr class="scenario-head">
+  <th colspan="8">Scenario 3</th>
+</tr>
+<tr>
+  <td class="left"><strong>True DLT Rate</strong></td>
+  <td>0.08</td><td>0.12</td><td>0.25</td><td>0.40</td><td>0.61</td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td class="left"><strong>Selection %</strong></td>
+  <td>0.00</td><td>30.00</td><td>40.00</td><td>30.00</td><td>0.00</td>
+  <td></td>
+  <td>0.00</td>
+</tr>
+<tr>
+  <td class="left"><strong>% Pts Treated</strong></td>
+  <td>7.79</td><td>22.79</td><td>28.58</td><td>31.21</td><td>9.62</td>
+  <td>18.70</td>
+  <td></td>
+</tr>
+
+<tr class="scenario-head">
+  <th colspan="8">Scenario 4</th>
+</tr>
+<tr>
+  <td class="left"><strong>True DLT Rate</strong></td>
+  <td>0.08</td><td>0.10</td><td>0.11</td><td>0.25</td><td>0.40</td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td class="left"><strong>Selection %</strong></td>
+  <td>0.00</td><td>0.00</td><td>0.00</td><td>70.00</td><td>20.00</td>
+  <td></td>
+  <td>10.00</td>
+</tr>
+<tr>
+  <td class="left"><strong>% Pts Treated</strong></td>
+  <td>14.68</td><td>4.68</td><td>16.83</td><td>35.00</td><td>28.81</td>
+  <td>17.60</td>
+  <td></td>
+</tr>
+
+<tr class="scenario-head">
+  <th colspan="8">Scenario 5</th>
+</tr>
+<tr>
+  <td class="left"><strong>True DLT Rate</strong></td>
+  <td>0.08</td><td>0.09</td><td>0.10</td><td>0.11</td><td>0.25</td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td class="left"><strong>Selection %</strong></td>
+  <td>10.00</td><td>0.00</td><td>10.00</td><td>40.00</td><td>30.00</td>
+  <td></td>
+  <td>10.00</td>
+</tr>
+<tr>
+  <td class="left"><strong>% Pts Treated</strong></td>
+  <td>18.09</td><td>14.25</td><td>11.61</td><td>20.26</td><td>35.79</td>
+  <td>16.80</td>
+  <td></td>
+</tr>
+
+  </tbody>
+</table>
+</div>
+    <p class="note">Note: “% Early Stopping” refers to early stopping due to excessive DLT.</p>
+
+    <h2>Reference</h2>
+    <div class="references">
+      <p>Liu S. and Yuan, Y. (2015). Bayesian optimal interval designs for phase I clinical trials. <em>Journal of the Royal Statistical Society: Series C</em>, 64, 507-523.</p>
+      <p>Yuan Y., Hess K.R., Hilsenbeck S.G. and Gilbert M.R. (2016) Bayesian optimal interval design: a simple and well-performing design for phase I oncology trials, <em>Clinical Cancer Research</em>, 22(17), 4291-4301.</p>
+      <p>Zhou, H., Yuan, Y., &amp; Nie, L. (2018). Accuracy, safety, and reliability of novel phase I trial designs. <em>Clinical Cancer Research</em>, 24(18), 4357-4364.</p>
+      <p>U.S. Food &amp; Drug Administration (2021) Drug Development Tools: Fit-for-Purpose Initiative, <a href="https://www.fda.gov/drugs/development-approval-process-drugs/drug-development-tools-fit-purpose-initiative">https://www.fda.gov/drugs/development-approval-process-drugs/drug-development-tools-fit-purpose-initiative</a></p>
+      <p>Zhou, Y., Lin, R., Kuo, Y., Lee, J. J, &amp; Yuan, Y. (2021). BOIN suite: a software platform to design and implement novel early phase clinical trials. <em>JCO Clinical Cancer Informatics</em>, 91-101.</p>
+    </div>
+
+    <h2>Appendix 1：Trial and Design Specifications</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Number of doses</td><td><span class="field" data-field="spec_n_dose">5</span></td></tr>
+        <tr><td>Starting dose</td><td><span class="field" data-field="spec_starting_dose">1</span></td></tr>
+        <tr><td>Max sample size</td><td><span class="field" data-field="spec_max_sample_size">18</span></td></tr>
+        <tr><td>Cohort size</td><td><span class="field" data-field="spec_cohort_size">3</span></td></tr>
+        <tr><td>Stop trial if # patients assigned to single dose reaches</td><td><span class="field" data-field="spec_stop_m">9</span></td></tr>
+        <tr><td>Use accelerated titration</td><td><span class="field" data-field="spec_accelerated_titration">TRUE</span></td></tr>
+        <tr><td>Target toxicity probability</td><td><span class="field" data-field="spec_target_toxicity">0.25</span></td></tr>
+        <tr><td>Use the default alternatives to minimize decision errors</td><td><span class="field" data-field="spec_use_default_boundaries">TRUE</span></td></tr>
+        <tr><td>Alternative (unacceptable high toxicity) for optimization</td><td><span class="field" data-field="spec_phi2">Default</span></td></tr>
+        <tr><td>Alternative (unacceptable low toxicity) for optimization</td><td><span class="field" data-field="spec_phi1">Default</span></td></tr>
+        <tr><td>Escalation boundary</td><td><span class="field" data-field="spec_lambda_e">0.197</span></td></tr>
+        <tr><td>De-escalation boundary</td><td><span class="field" data-field="spec_lambda_d">0.298</span></td></tr>
+        <tr><td>Eliminate dose threshold</td><td><span class="field" data-field="spec_elim_cutoff">0.95</span></td></tr>
+        <tr><td>Impose a more stringent safety stopping rule</td><td><span class="field" data-field="spec_check_lowest_dose">TRUE</span></td></tr>
+        <tr><td>Require the isotonic estimate of the DLT probability for the dose selected as the MTD less than the de-escalation boundary</td><td><span class="field" data-field="spec_check_final_mtd_deesc_bound">TRUE</span></td></tr>
+        <tr><td>Number of repetitions per scenario</td><td><span class="field" data-field="spec_simulation_n">10</span></td></tr>
+        <tr><td>Random number generator seed</td><td><span class="field" data-field="spec_seed">1</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Appendix 2. Alternative BOIN decision table</h2>
+    <div class="html-slot" data-field="appendix2_html">
+<svg class="appendix-svg" viewBox="0 0 802 952" xmlns="http://www.w3.org/2000/svg">
+  <line x1="106" y1="74" x2="778" y2="74" stroke="#111" stroke-width="1.2" />
+  <line x1="98" y1="82" x2="98" y2="922" stroke="#111" stroke-width="1.2" />
+  <rect x="106" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="134.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="106" y="810" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="134.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="106" y="754" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="134.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="106" y="698" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="134.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="162" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="190.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="162" y="810" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="190.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="162" y="754" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="190.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="162" y="698" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="190.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="162" y="642" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="190.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="218" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="246.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="218" y="810" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="246.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="218" y="754" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="246.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="218" y="698" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="246.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="218" y="642" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="246.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="218" y="586" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="246.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="274" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="302.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="274" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="302.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="274" y="754" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="302.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="274" y="698" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="302.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="274" y="642" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="302.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="274" y="586" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="302.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="274" y="530" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="302.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="330" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="358.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="330" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="358.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="330" y="754" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="358.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="330" y="698" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="358.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="330" y="642" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="358.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="330" y="586" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="358.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="330" y="530" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="358.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="330" y="474" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="358.0" y="509.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="386" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="386" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="386" y="754" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="386" y="698" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="386" y="642" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="386" y="586" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="386" y="530" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="386" y="474" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="509.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="386" y="418" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="414.0" y="453.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="442" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="442" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="442" y="754" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="442" y="698" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="442" y="642" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="442" y="586" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="442" y="530" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="442" y="474" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="509.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="442" y="418" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="453.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="442" y="362" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="470.0" y="397.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="498" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="498" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="498" y="754" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="498" y="698" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="498" y="642" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="498" y="586" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="498" y="530" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="498" y="474" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="509.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="498" y="418" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="453.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="498" y="362" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="397.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="498" y="306" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="526.0" y="341.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="554" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="554" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="554" y="754" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="554" y="698" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="554" y="642" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="554" y="586" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="554" y="530" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="554" y="474" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="509.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="554" y="418" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="453.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="554" y="362" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="397.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="554" y="306" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="341.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="554" y="250" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="582.0" y="285.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="610" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="610" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="610" y="754" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="610" y="698" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="610" y="642" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="610" y="586" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="610" y="530" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="610" y="474" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="509.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="610" y="418" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="453.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="610" y="362" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="397.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="610" y="306" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="341.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="610" y="250" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="285.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="610" y="194" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="638.0" y="229.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="666" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="666" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="666" y="754" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="666" y="698" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="666" y="642" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="666" y="586" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="666" y="530" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="666" y="474" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="509.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="666" y="418" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="453.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="666" y="362" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="397.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="666" y="306" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="341.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="666" y="250" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="285.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="666" y="194" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="229.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="666" y="138" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="694.0" y="173.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="722" y="866" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="901.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="722" y="810" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="845.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="722" y="754" width="56" height="56" fill="#d9d9d9" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="789.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">E</text><rect x="722" y="698" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="733.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="722" y="642" width="56" height="56" fill="#bcbcbc" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="677.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">S</text><rect x="722" y="586" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="621.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="722" y="530" width="56" height="56" fill="#989898" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="565.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">D</text><rect x="722" y="474" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="509.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="722" y="418" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="453.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="722" y="362" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="397.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="722" y="306" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="341.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="722" y="250" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="285.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="722" y="194" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="229.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="722" y="138" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="173.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text><rect x="722" y="82" width="56" height="56" fill="#6e6e6e" stroke="#ffffff" stroke-width="1"/><text x="750.0" y="117.0" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">DE</text>
+  <text x="134.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">3</text><text x="190.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">4</text><text x="246.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">5</text><text x="302.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">6</text><text x="358.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">7</text><text x="414.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">8</text><text x="470.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">9</text><text x="526.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">10</text><text x="582.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">11</text><text x="638.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">12</text><text x="694.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">13</text><text x="750.0" y="948" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">14</text>
+  <text x="90" y="900.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">0</text><text x="90" y="844.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">1</text><text x="90" y="788.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">2</text><text x="90" y="732.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">3</text><text x="90" y="676.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">4</text><text x="90" y="620.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">5</text><text x="90" y="564.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">6</text><text x="90" y="508.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">7</text><text x="90" y="452.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">8</text><text x="90" y="396.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">9</text><text x="90" y="340.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">10</text><text x="90" y="284.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">11</text><text x="90" y="228.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">12</text><text x="90" y="172.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">13</text><text x="90" y="116.0" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" fill="#111">14</text>
+  <text x="442.0" y="978" text-anchor="middle"
+        font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="700" fill="#111">
+    Number of evaluable patients treated at current dose
+  </text>
+  <text x="34" y="502.0" text-anchor="middle"
+        font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="700" fill="#111"
+        transform="rotate(-90 34 502.0)">
+    Number of patients with DLT
+  </text>
+  <text x="118" y="104" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111">Decision</text>
+  <rect x="118" y="108" width="26" height="26" fill="#d9d9d9" stroke="#fff"/><text x="172" y="128" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111"><tspan x="172" dy="0">E = Escalate to the next higher dose</tspan></text><rect x="118" y="146" width="26" height="26" fill="#6e6e6e" stroke="#fff"/><text x="172" y="166" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111"><tspan x="172" dy="0">DE = De-escalate and eliminate</tspan><tspan x="172" dy="22">the current and higher doses</tspan></text><rect x="118" y="206" width="26" height="26" fill="#989898" stroke="#fff"/><text x="172" y="226" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111"><tspan x="172" dy="0">D = De-escalate to the next lower dose</tspan></text><rect x="118" y="244" width="26" height="26" fill="#bcbcbc" stroke="#fff"/><text x="172" y="264" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" fill="#111"><tspan x="172" dy="0">S = Stay at the current dose</tspan></text>
+</svg>
+</div>
+  </div>
+
+  <script>
+    (function () {
+      function nodes(name) {
+        return document.querySelectorAll('[data-field="' + name + '"]');
+      }
+
+      function setField(name, value) {
+        nodes(name).forEach(function (node) {
+          node.textContent = value == null ? '' : String(value);
+        });
+      }
+
+      function setHTML(name, html) {
+        nodes(name).forEach(function (node) {
+          node.innerHTML = html == null ? '' : String(html);
+        });
+      }
+
+      function fill(data) {
+        Object.keys(data || {}).forEach(function (key) {
+          var value = data[key];
+          if (typeof value === 'string' && /<[^>]+>/.test(value)) {
+            setHTML(key, value);
+          } else {
+            setField(key, value);
+          }
+        });
+      }
+
+      function renderTable(field, headers, rows) {
+        var html = '<table><thead><tr>' +
+          headers.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
+          '</tr></thead><tbody>' +
+          rows.map(function (row) {
+            return '<tr>' + row.map(function (cell) {
+              return '<td>' + (cell == null ? '' : cell) + '</td>';
+            }).join('') + '</tr>';
+          }).join('') +
+          '</tbody></table>';
+        setHTML(field, html);
+      }
+
+      function setImage(field, src, alt) {
+        if (!src) {
+          setHTML(field, '');
+          return;
+        }
+        setHTML(field, '<img src="' + src + '" alt="' + (alt || '') + '" style="max-width:100%;height:auto;" />');
+      }
+
+      window.ProtocolTemplate = {
+        setField: setField,
+        setHTML: setHTML,
+        fill: fill,
+        renderTable: renderTable,
+        setImage: setImage
+      };
+    })();
+  </script>
+</body>
+</html>
